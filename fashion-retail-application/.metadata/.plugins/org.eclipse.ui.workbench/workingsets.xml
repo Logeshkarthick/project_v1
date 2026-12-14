@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workingSetManager>
+<workingSet editPageId="org.eclipse.jdt.internal.ui.DynamicSourcesWorkingSet" factoryID="org.eclipse.ui.internal.WorkingSetFactory" id="1785755339474_0" label="Java Main Sources" name="Java Main Sources"/>
+<workingSet editPageId="org.eclipse.jdt.internal.ui.DynamicSourcesWorkingSet" factoryID="org.eclipse.ui.internal.WorkingSetFactory" id="1785755339504_1" label="Java Test Sources" name="Java Test Sources"/>
+<workingSet editPageId="org.eclipse.ui.resourceWorkingSetPage" factoryID="org.eclipse.ui.internal.WorkingSetFactory" id="1785755433321_3" label="timefold-solver-quickstarts-parent" name="timefold-solver-quickstarts-parent">
+<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/timefold-solver-quickstarts-parent" type="4"/>
+<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/hello-world" type="4"/>
+<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/quarkus-integration-kotlin" type="4"/>
+<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/service" type="4"/>
+<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/spring-boot-integration" type="4"/>
+<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/bed-allocation" type="4"/>
+<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/conference-scheduling" type="4"/>
+<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/employee-scheduling" type="4"/>
+<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/facility-location" type="4"/>
+<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/flight-crew-scheduling" type="4"/>
+<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/food-packaging" type="4"/>
+<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/maintenance-scheduling" type="4"/>
+<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/meeting-scheduling" type="4"/>
+<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/order-picking" type="4"/>
+<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/project-job-scheduling" type="4"/>
+<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/school-timetabling" type="4"/>
+<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/sports-league-scheduling" type="4"/>
+<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/task-assigning" type="4"/>
+<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/tournament-scheduling" type="4"/>
+<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/vehicle-routing" type="4"/>
+</workingSet>
+<workingSet aggregate="true" factoryID="org.eclipse.ui.internal.WorkingSetFactory" id="1785755345096_2" label="Window Working Set" name="Aggregate for window 1785755345095"/>
+</workingSetManager>

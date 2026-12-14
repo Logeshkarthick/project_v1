@@ -1,0 +1,54 @@
+package com.relz.worklogz.controller.query;
+
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.relz.worklogz.constants.ApiConstants;
+import com.relz.worklogz.dto.ApproverDTO;
+import com.relz.worklogz.dto.ProjectEmployeesDTO;
+import com.relz.worklogz.dto.TimesheetDayViewDTO;
+import com.relz.worklogz.service.query.ApproverQueryService;
+
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping
+public class ApproverQueryController {
+
+	private final ApproverQueryService approverQueryService;
+
+	@GetMapping(ApiConstants.APPROVER_GET_BY_EMPLOYEE_PROJECT)
+	public ResponseEntity<List<ProjectEmployeesDTO>> getEmployeesByProject(
+			@RequestParam(name = "projectId") String projectId) {
+		return ResponseEntity.ok(approverQueryService.getEmployeesByProject(projectId));
+	}
+
+	@GetMapping(ApiConstants.APPROVER_PENDING_APPROVALS)
+	public ResponseEntity<List<ApproverDTO>> getApproverDetails(@RequestParam("employeeId") String employeeId) {
+
+		return ResponseEntity.ok(approverQueryService.getApproverDetailsByEmployeeId(employeeId));
+	}
+
+	@GetMapping(ApiConstants.APPROVER_PENDING_APPROVALS_ONE_OR_MORE)
+	public ResponseEntity<List<TimesheetDayViewDTO>> getApprovals(@RequestParam("employeeId") String employeeId) {
+
+		return ResponseEntity.ok(approverQueryService.getApprovalsViaApprover(employeeId));
+	}
+
+@GetMapping(ApiConstants.GET_TEAM_ENTRIES_APPROVALS)
+public ResponseEntity<List<TimesheetDayDetailsDTO >> getTeamEntries(
+        @RequestParam(value = "approverId", required = false) String approverId,
+        @RequestParam(value = "employeeId", required = false) String employeeId) {
+
+    return ResponseEntity.ok(
+        approverQueryService.getTeamEntries(approverId, employeeId)
+    );
+}
+}

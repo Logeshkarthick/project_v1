@@ -1,0 +1,105 @@
+//package com.relz.worklogz.controller.query;
+//
+//import java.util.List;
+//
+//import org.springframework.http.ResponseEntity;
+//import org.springframework.web.bind.annotation.GetMapping;
+//import org.springframework.web.bind.annotation.RequestMapping;
+//import org.springframework.web.bind.annotation.RestController;
+//
+//import com.relz.worklogz.dto.ConfigCreateRequestDTO;
+//import com.relz.worklogz.dto.DateTimeConfigUtilsDTO;
+//import com.relz.worklogz.model.DateFormat;
+//import com.relz.worklogz.model.TimeFormat;
+//import com.relz.worklogz.service.query.GeneralSettingsConfigurationQueryService;
+//
+//import lombok.RequiredArgsConstructor;
+//@RestController
+//@RequestMapping("/worklogz360/config")
+//@RequiredArgsConstructor
+//public class GeneralSettingsConfigurationQueryController {
+//	
+//	private final GeneralSettingsConfigurationQueryService generalSettingsConfigurationQueryService;
+//
+//    @GetMapping
+//    public ResponseEntity<ConfigCreateRequestDTO> getConfig() {
+//    	ConfigCreateRequestDTO response = generalSettingsConfigurationQueryService.getAll();
+//        return ResponseEntity.ok(response);
+//    }
+//    
+//    @GetMapping("/date-formats")
+//    public ResponseEntity<List<DateFormat>> getAll() {
+//        return ResponseEntity.ok(generalSettingsConfigurationQueryService.getAllDateFormat());
+//    }
+//    
+//
+//    @GetMapping("/time-formats")
+//       public List<TimeFormat>  getAllTimeFormat() {
+//           return generalSettingsConfigurationQueryService.getAllTimeFormat();
+//       }
+//    
+//    @GetMapping("/date-time-format")
+//    public DateTimeConfigUtilsDTO getDateTimeConfid() {
+//    	return generalSettingsConfigurationQueryService.getDateTImeConfig();
+//    }
+//
+//}
+
+
+
+
+
+
+
+
+
+package com.relz.worklogz.controller.query;
+
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import com.relz.worklogz.constants.ApiConstants;
+import com.relz.worklogz.dto.ConfigCreateRequestDTO;
+import com.relz.worklogz.dto.DateTimeConfigUtilsDTO;
+import com.relz.worklogz.model.DateFormat;
+import com.relz.worklogz.model.TimeFormat;
+import com.relz.worklogz.service.query.GeneralSettingsConfigurationQueryService;
+
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping(ApiConstants.CONFIG_QUERY_BASE)
+@RequiredArgsConstructor
+public class GeneralSettingsConfigurationQueryController {
+
+    private final GeneralSettingsConfigurationQueryService generalSettingsConfigurationQueryService;
+
+    @GetMapping
+    public ResponseEntity<ConfigCreateRequestDTO> getConfig() {
+        ConfigCreateRequestDTO response = generalSettingsConfigurationQueryService.getAll();
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/date-formats")
+    public ResponseEntity<List<DateFormat>> getAllDateFormats() {
+        return ResponseEntity.ok(
+                generalSettingsConfigurationQueryService.getAllDateFormat()
+        );
+    }
+
+    @GetMapping("/time-formats")
+    public ResponseEntity<List<TimeFormat>> getAllTimeFormats() {
+        return ResponseEntity.ok(
+                generalSettingsConfigurationQueryService.getAllTimeFormat()
+        );
+    }
+
+    @GetMapping("/date-time-format")
+    public ResponseEntity<DateTimeConfigUtilsDTO> getDateTimeConfig() {
+        return ResponseEntity.ok(
+                generalSettingsConfigurationQueryService.getDateTImeConfig()
+        );
+    }
+}

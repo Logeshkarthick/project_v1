@@ -1,0 +1,316 @@
+package com.relz.worklogz.service.impl.query;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.relz.worklogz.dto.ApproverDTO;
+import com.relz.worklogz.dto.ProjectEmployeesDTO;
+import com.relz.worklogz.dto.ReportsToResponse;
+import com.relz.worklogz.dto.TimesheetDayViewDTO;
+import com.relz.worklogz.enums.ApproverLevel;
+import com.relz.worklogz.feign.SystemRoleClient;
+import com.relz.worklogz.feign.TimesheetClient;
+import com.relz.worklogz.model.Approver;
+import com.relz.worklogz.model.EmployeeProjectMapping;
+import com.relz.worklogz.repository.command.EmployeeProjectMappingCommandRepository;
+import com.relz.worklogz.repository.query.ApproverQueryRepository;
+import com.relz.worklogz.service.query.ApproverQueryService;
+
+import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+// adjust package if needed
+
+@Transactional
+@Service
+@AllArgsConstructor
+@Slf4j
+public class ApproverQueryServiceImpl implements ApproverQueryService {
+
+	private static final Logger logger = LoggerFactory.getLogger(ApproverQueryServiceImpl.class);
+
+	private final EmployeeProjectMappingCommandRepository mappingRepo;
+	private final SystemRoleClient systemRoleClient;
+	private final ApproverQueryRepository approverQueryRepository;
+	private final TimesheetClient timesheetClient;
+
+	// ─────────────────────────────────────────
+	// Get all employees in a project with their system role
+	// Used for secondary approver dropdown
+	// ─────────────────────────────────────────
+	@Override
+	public List<ProjectEmployeesDTO> getEmployeesByProject(String projectId) {
+		List<EmployeeProjectMapping> mappings = mappingRepo.findByProjectId(projectId);
+
+		if (mappings == null || mappings.isEmpty()) {
+			logger.warn("[APPROVER-QUERY] No mappings found for projectId={}", projectId);
+			return Collections.emptyList();
+		}
+
+		// Cache system role names to avoid duplicate feign calls
+		Map<String, String> systemRoleNameCache = new HashMap<>();
+
+		return mappings.stream().filter(m -> m.getEmployeeId() != null && m.getSystemRoleId() != null)
+				.<ProjectEmployeesDTO>map(m -> {
+					String systemRoleName = systemRoleNameCache.computeIfAbsent(m.getSystemRoleId(),
+							roleId -> fetchSystemRoleName(roleId));
+
+					ProjectEmployeesDTO dto = new ProjectEmployeesDTO();
+					dto.setEmployeeId(m.getEmployeeId());
+					// Use name if present; otherwise fallback to id (fixing your earlier line)
+					dto.setEmployeeName(m.getEmployeeId() != null ? m.getEmployeeId() : m.getEmployeeId());
+					dto.setSystemRoleId(m.getSystemRoleId());
+					dto.setSystemRoleName(systemRoleName);
+					return dto;
+				})
+
+				.filter(dto -> dto.getEmployeeId() != null)
+				.collect(Collectors.collectingAndThen(
+						Collectors.toMap(ProjectEmployeesDTO::getEmployeeId, dto -> dto,
+								(existing, replacement) -> existing, LinkedHashMap::new),
+						map -> new ArrayList<>(map.values())));
+
+	}
+
+	private String fetchSystemRoleName(String systemRoleId) {
+		try {
+			ResponseEntity<ReportsToResponse> res = systemRoleClient.getBySystemRoleId(systemRoleId);
+			if (res != null && res.getBody() != null) {
+				return res.getBody().getSystemRoleId(); // adjust getter to match your response
+			}
+		} catch (Exception e) {
+			logger.warn("[APPROVER-QUERY] Failed to fetch systemRole name for id={}: {}", systemRoleId, e.getMessage());
+		}
+		return "";
+	}
+
+	@Override
+	public List<ApproverDTO> getApproverDetailsByEmployeeId(String employeeId) {
+
+		log.info("Fetching approver details for employeeId={}", employeeId);
+
+		List<Approver> approvers = approverQueryRepository.findByPrimaryEmployeeIdOrSecondaryEmployeeId(employeeId,
+				employeeId);
+
+		if (approvers.isEmpty()) {
+			return Collections.emptyList();
+		}
+
+		List<ApproverDTO> result = new ArrayList<>();
+
+		for (Approver entity : approvers) {
+
+			ApproverDTO dto = new ApproverDTO();
+
+			dto.setId(entity.getId());
+			dto.setEmployeeId(entity.getEmployeeId());
+			dto.setProjectId(entity.getProjectId());
+			dto.setSystemRoleId(entity.getSystemRoleId());
+			dto.setReportsToSystemRoleId(entity.getReportsToSystemRoleId());
+			dto.setPrimaryEmployeeId(entity.getPrimaryEmployeeId());
+			dto.setSecondaryEmployeeId(entity.getSecondaryEmployeeId());
+			dto.setLevel(entity.getLevel());
+			dto.setCreatedAt(entity.getCreatedAt());
+			dto.setUpdatedAt(entity.getUpdatedAt());
+
+			result.add(dto);
+		}
+
+		return result;
+	}
+	
+	private Set<String> mapLevelToPendingStatus(ApproverLevel level) {
+		if (level == null)
+			return Set.of();
+        return switch (level) {
+        case L1 -> Set.of("L1_PENDING","RESUBMITTED_L1_PENDING");
+        case L2 -> Set.of("L2_PENDING_WITHAPPROVED", "L2_PENDING_WITHOUT_ACTION", "L2_PENDING_WITHREJECTED", "RESUBMITTED_L2_PENDING");
+        case L3 -> Set.of("L3_PENDING_WITHAPPROVED", "L3_PENDING_WITHOUT_ACTION", "L3_PENDING_WITHREJECTED", "RESUBMITTED_L3_PENDING");
+        case L4 -> Set.of("L4_PENDING_WITHAPPROVED", "L4_PENDING_WITHOUT_ACTION", "L4_PENDING_WITHREJECTED", "RESUBMITTED_L4_PENDING");
+        case L5 -> Set.of("L5_PENDING_WITHAPPROVED", "L5_PENDING_WITHOUT_ACTION", "L5_PENDING_WITHREJECTED", "RESUBMITTED_L5_PENDING");
+        default -> Set.of();};
+	}
+	
+
+	@Override
+	public List<TimesheetDayViewDTO> getApprovalsViaApprover(String employeeId) {
+
+	    List<Approver> approvers =
+	            approverQueryRepository
+	                    .findByPrimaryEmployeeIdOrSecondaryEmployeeId(employeeId, employeeId);
+
+	    if (approvers == null || approvers.isEmpty()) {
+	        return List.of();
+	    }
+
+	    List<TimesheetDayViewDTO> result = new ArrayList<>();
+
+	    for (Approver approver : approvers) {
+
+	        String approverEmployeeId = approver.getEmployeeId();
+	        String approverProjectId = approver.getProjectId(); 
+	        ApproverLevel level = approver.getLevel();
+
+	        if (approverEmployeeId == null || level == null || approverProjectId == null) {
+	            continue;
+	        }
+
+	        Set<String> expectedStatus = mapLevelToPendingStatus(level);
+	        if (expectedStatus == null || expectedStatus.isEmpty()) {
+	            continue;
+	        }
+
+	        try {
+	            ResponseEntity<List<TimesheetDayViewDTO>> response =
+	                    timesheetClient.getByEmployeeId(approverEmployeeId);
+
+	            List<TimesheetDayViewDTO> body =
+	                    response != null ? response.getBody() : null;
+
+	            if (body == null || body.isEmpty()) {
+	                continue;
+	            }
+
+	            body.stream()
+	                // Filter by STATUS
+	                .filter(ts -> {
+	                    if (ts.getStatus() == null) return false;
+	                    String normalizedStatus = ts.getStatus().trim().toUpperCase();
+	                    return expectedStatus.contains(normalizedStatus);
+	                })
+
+	                // Filter by PROJECT (INSIDE issues)
+	                .filter(ts -> {
+	                    if (ts.getIssues() == null || ts.getIssues().isEmpty()) {
+	                        return false;
+	                    }
+
+	                    // Check if any issue has matching projectId
+	                    return ts.getIssues().stream()
+	                            .anyMatch(issue ->
+	                                    issue.getProjectId() != null &&
+	                                    issue.getProjectId().equals(approverProjectId)
+	                            );
+	                })
+
+	                .forEach(result::add);
+
+	        } catch (Exception ex) {
+	            logger.warn(
+	                    "[APPROVER-QUERY] Failed fetching timesheets for employeeId={}",
+	                    approverEmployeeId,
+	                    ex
+	            );
+	        }
+	    }
+
+	    return result;
+	}
+	
+
+	@Override
+	public List<TimesheetDayViewDTO> getTeamEntries(String approverId, String employeeId) {
+
+	    List<TimesheetDayViewDTO> result = new ArrayList<>();
+
+	    if (approverId != null && !approverId.isBlank()) {
+
+	        List<Approver> mappings =
+	                approverQueryRepository.findByPrimaryEmployeeIdOrSecondaryEmployeeId(approverId, approverId);
+
+	        if (mappings.isEmpty()) {
+	            return List.of();
+	        }
+
+	        Set<String> employeeIds = mappings.stream()
+	                .map(Approver::getEmployeeId)
+	                .filter(Objects::nonNull)
+	                .collect(Collectors.toSet());
+
+	        for (String empId : employeeIds) {
+	            addApprovedRejectedEntries(empId, result);
+	        }
+
+	        return result;
+	    }
+
+	    if (employeeId != null && !employeeId.isBlank()) {
+	        addApprovedRejectedEntries(employeeId, result);
+	        return result;
+	    }
+
+	    throw new IllegalArgumentException("Either approverId or employeeId must be provided");
+	}
+
+	private boolean isApprovedOrRejected(TimesheetDayViewDTO ts) {
+		if (ts == null || ts.getStatus() == null)
+			return false;
+
+		String status = ts.getStatus().toUpperCase();
+		return status.matches("L\\d+_APPROVED") || status.matches("L\\d+_REJECTED");
+	}
+
+	private void addApprovedRejectedEntries(String employeeId, List<TimesheetDayViewDTO> result) {
+
+	    ResponseEntity<List<TimesheetDayViewDTO>> response =
+	            timesheetClient.getByEmployeeId(employeeId);
+
+	    if (response == null || response.getBody() == null || response.getBody().isEmpty()) {
+	        return;
+	    }
+
+	    List<TimesheetDayViewDTO> body = response.getBody();
+
+	    body.stream()
+	        .filter(Objects::nonNull)
+	        .filter(this::isApprovedOrRejected)
+	        .map(this::enrichWithSlaAndApproval)   // ✅ FIX: enrich data
+	        .forEach(result::add);
+	}
+	private TimesheetDayViewDTO enrichWithSlaAndApproval(TimesheetDayViewDTO dto) {
+
+	    if (dto.getId() == null) {
+	        return dto;
+	    }
+
+	    TimesheetDay ts = timesheetRepository.findById(dto.getId()).orElse(null);
+
+	    if (ts == null) {
+	        return dto;
+	    }
+
+	    // ✅ Approval fields
+	    dto.setCurrentApprovalLevel(ts.getCurrentApprovalLevel());
+	    dto.setMaxApprovalLevel(ts.getMaxApprovalLevel());
+	    dto.setApprovers(ts.getApprovers());
+	    dto.setApprovalChain(ts.getApprovalChain());
+
+	    // ✅ SLA fields
+	    dto.setTimesheetSla(mapSla(ts.getTimesheetSla()));
+
+	    dto.setApprovalSlas(
+	            ts.getApprovalSlas() != null
+	                    ? ts.getApprovalSlas().stream()
+	                        .map(this::mapSla)
+	                        .collect(Collectors.toList())
+	                    : List.of()
+	    );
+
+	    dto.setPayrollSla(mapSla(ts.getPayrollSla()));
+
+	    return dto;
+	}
+}

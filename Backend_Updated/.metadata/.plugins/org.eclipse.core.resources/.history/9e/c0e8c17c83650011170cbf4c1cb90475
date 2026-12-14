@@ -1,0 +1,78 @@
+package com.relz.worklogz.dto;
+
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.List;
+
+import lombok.*;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class TimesheetDayViewDTO {
+
+    private String id;
+    private String employeeId;
+    private String employeeName;
+    private String employeeNumber;
+    private String org;
+
+    private LocalDate logDate;
+    private String status;
+    private Integer totalMinutes;
+
+    // ✅ Approval
+    private Integer currentApprovalLevel;
+    private Integer maxApprovalLevel;
+    private List<String> approvers;
+    private List<String> approvalChain;
+
+    // ✅ SLA
+    private SlaInfo timesheetSla;
+    private List<SlaInfo> approvalSlas;
+    private SlaInfo payrollSla;
+
+    private List<IssueView> issues;
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class SlaInfo {
+        private String type;
+        private OffsetDateTime startTime;
+        private OffsetDateTime endTime;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class IssueView {
+        private String projectId;
+        private String projectName;
+        private String issueId;
+        private String issueName;
+        private String issueTypeId;
+        private Integer totalMinutes;
+        private Integer entriesCount;
+        private List<String> entryIds;
+        private String taskId;
+        private String taskName;
+        private List<LogItem> logs;
+
+        @Data
+        @Builder
+        @NoArgsConstructor
+        @AllArgsConstructor
+        public static class LogItem {
+            private String entryId;
+            private Integer minutes;
+            private String logTime;
+            private String note;
+            private String issueName;
+            private String issueTypeId;
+        }
+    }
+}

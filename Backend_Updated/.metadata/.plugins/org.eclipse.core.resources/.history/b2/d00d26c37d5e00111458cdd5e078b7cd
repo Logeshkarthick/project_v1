@@ -1,0 +1,83 @@
+package com.relz.worklogz.constants;
+
+public final class ApiConstants {
+
+	public static final String BASE_URL = "/worklogz360";
+	//public static final String VERSION="/v1";
+	public static final String SYSTEM_ROLES = BASE_URL + "/system-roles"+VERSION;
+	public static final String AUDIT_LOGS = "/worklogz360/logs";
+	public static final String ROLES_PERMISSION = SYSTEM_ROLES + "/role-permissions";
+	public static final String PERMISSIONS = SYSTEM_ROLES + "/permissions";
+	public static final String PERMISSION_CATEGORIES = SYSTEM_ROLES + "/permission-categories";
+	public static final String PERMISSION_SUB_CATEGORIES = SYSTEM_ROLES + "/permission-sub-categories";
+	public static final String REPORTS_TO = BASE_URL + SYSTEM_ROLES + "/reports-to/command";
+	public static final String GET_BY_SYSTEM_ROLE_ID =  SYSTEM_ROLES + "/getBySystemRoleId/{systemRoleId}";
+
+	public static final String UPDATE_BY_ROLE_ID = ROLES_PERMISSION + "/{roleId}";
+	public static final String REPLACE_BY_ROLE_ID = ROLES_PERMISSION + "/{roleId}/replace";
+	public static final String GET_ALL_BY_ROLE_ID = ROLES_PERMISSION + "/{roleId}";
+	public static final String ROLE_PERMISSIONS_VIEW = ROLES_PERMISSION + "/view/{roleId}";
+	public static final String GET_ALL_GRANTED_ID = ROLES_PERMISSION + "/{roleId}/granted-ids";
+	
+	public static final String GET_PERMISSION_FOR_TASK = PERMISSIONS + "/getPermissionsForTasks";
+	public static final String GET_PERMISSION = PERMISSIONS + "/getPermissions";
+	
+
+	public static final String UPDATE_ALL_SYSTEM_ROLE_DETAILS = SYSTEM_ROLES + "/{id}";
+	public static final String CREATE_REPORTS_TO_USING_ROLE_ID = SYSTEM_ROLES + "/{id}/reports-to";
+	public static final String UPDATE_STATUS_OF_SYSTEM_ROLE = SYSTEM_ROLES + "/{id}/{employeeNumber}/status";
+	public static final String CREATE_COPY_SYSTEM_ROLE = SYSTEM_ROLES + "/{id}/{employeeNumber}/copy";
+	public static final String RENAME_SYSTEM_ROLE_BY_ID = SYSTEM_ROLES + "/{id}";
+	public static final String GET_ALL_SYSTEM_ROLE_DETAILS_BY_ID = SYSTEM_ROLES + "/full/{systemRoleId}";
+
+	public static final String GET_REPORTS_TO_BY_ROLE_ID = SYSTEM_ROLES + "/reports-to/query/{systemRoleId}";
+	public static final String SAVE_SYSTEM_ROLES = SYSTEM_ROLES + "/saveSystemRole";
+	public static final String GET_SYSTEM_ROLE_BY_NAME = SYSTEM_ROLES + "/getSystemRoleByName/{systemRoleName}";
+	public static final String GET_ALL_ACTIVE_ROLES=SYSTEM_ROLES+ "/active";
+
+	public static final String GET_SYSTEM_ROLES_BY_SYSTEM_ROLE_IDS = SYSTEM_ROLES+ "/getSystemRolesBySystemRoleIds";
+	public static final String GET_PERMISSIONS_BY_SYSTEM_ROLE_IDS = ROLES_PERMISSION + "/getPermissionsBySystemRoleIds";
+	
+	public static final String GET_PERMISSIONS_BY_ACTIONS= SYSTEM_ROLES +"/actions/{employeeId}";
+	public static final String GET_PERMISSIONS_BY_PAGES =SYSTEM_ROLES + "/pages/{employeeId}";
+	public static final String GET_ALL_GRID_VIEW=SYSTEM_ROLES + "/viewSystemRoles";
+	
+	// ================= EMPLOYEE SERVICE APIs =================
+	public static final String EMPLOYEE_BASE = BASE_URL + "/employees";
+
+	public static final String GET_EMPLOYEE_BY_EMPLOYEE_NUMBER =
+	        EMPLOYEE_BASE + "/getEmployeeByEmployeeNumber/{employeeNumber}";
+
+	public static final String GET_EMPLOYEE_PROJECT_MAPPINGS_BY_EMPLOYEE_ID =
+	        EMPLOYEE_BASE + "/getEmployeeProjectMappingsByEmployeeId/{employeeId}";
+
+	public static final String GET_EMPLOYEE_PROJECT_BY_SYSTEM_ROLE_ID =
+	        EMPLOYEE_BASE + "/getEmployeeProjectBySystemRoleId";
+
+	public static final String GET_EMPLOYEE_ID_BY_EMAIL =
+	        EMPLOYEE_BASE + "/employee/id";
+
+	public static final String GET_EMPLOYEE_BY_ID =
+	        EMPLOYEE_BASE + "/getEmp/{id}";
+	
+	
+	
+	// For AuthZ FeignClient
+	
+	public static final String BASE_PATH = "/api/v1/authz";
+	
+	
+
+    public static final String SYNC_ROLE = BASE_PATH + "/sync-role";
+
+    public static final String DELETE_ROLE_BY_NAME = BASE_PATH + "/role/{roleName}";
+
+    public static final String BULK_SYNC = BASE_PATH + "/bulk-sync";
+
+    public static final String BULK_DELETE = BASE_PATH + "/bulk-delete";
+
+	
+		
+
+
+}

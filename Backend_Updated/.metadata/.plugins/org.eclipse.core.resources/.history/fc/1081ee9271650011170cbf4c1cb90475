@@ -1,0 +1,5 @@
+package com.relz.worklogz.dto;
+
+public class TimesheetDayDetailsDTO {
+
+}

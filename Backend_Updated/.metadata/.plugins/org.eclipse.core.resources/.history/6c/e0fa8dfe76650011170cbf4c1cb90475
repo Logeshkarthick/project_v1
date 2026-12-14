@@ -1,0 +1,21 @@
+package com.relz.worklogz.service.query;
+
+import java.util.List;
+
+import com.relz.worklogz.dto.ApproverDTO;
+import com.relz.worklogz.dto.ProjectEmployeesDTO;
+import com.relz.worklogz.dto.TimesheetDayViewDTO;
+
+public interface ApproverQueryService {
+
+	List<ProjectEmployeesDTO> getEmployeesByProject(String projectId);
+
+	List<ApproverDTO> getApproverDetailsByEmployeeId(String employeeId);
+
+	List<TimesheetDayViewDTO> getApprovalsViaApprover(String employeeId);
+
+	 List<TimesheetDayViewDTO> getTeamEntries(String approverId, String employeeId);
+
+	}
+	
+}

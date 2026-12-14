@@ -1,0 +1,1061 @@
+//package com.relz.worklogz.service.impl.query;
+//
+//import java.time.LocalDate;
+//import java.util.List;
+//import java.util.Map;
+//import java.util.Objects;
+//import java.util.Optional;
+//import java.util.Set;
+//import java.util.stream.Collectors;
+//
+//import org.springframework.http.ResponseEntity;
+//import org.springframework.stereotype.Service;
+//
+//import com.relz.worklogz.dto.ProjectDTO;
+//import com.relz.worklogz.dto.TaskResponseDto;
+//import com.relz.worklogz.dto.TimesheetDayResponse;
+//import com.relz.worklogz.dto.TimesheetDayViewDTO;
+//import com.relz.worklogz.feign.EmployeeFeignClient;
+//import com.relz.worklogz.feign.ProjectFeignClient;
+//import com.relz.worklogz.feign.TaskFeignClient;
+//import com.relz.worklogz.model.Employee;
+//import com.relz.worklogz.model.TimesheetDay;
+//import com.relz.worklogz.repository.command.TimesheetDayRepository;
+//import com.relz.worklogz.service.query.TimesheetDayQueryService;
+//
+//import lombok.RequiredArgsConstructor;
+//import lombok.extern.slf4j.Slf4j;
+//
+//@Service
+//@RequiredArgsConstructor
+//@Slf4j
+//public class TimesheetDayQueryServiceImpl implements TimesheetDayQueryService {
+//
+//	private final TimesheetDayRepository timesheetDayRepository;
+//	private final EmployeeFeignClient employeeClient;
+//	private final ProjectFeignClient projectClient;
+//	private final TaskFeignClient taskClient;
+//@Override
+//	public TimesheetDayResponse getByEmployeeAndDate(String employeeId, LocalDate logDate) {
+//	    log.info("Fetching timesheet_day for employeeId={}, date={}", employeeId, logDate);
+//	    
+//	    LocalDate nextDay = logDate.plusDays(1);
+//	    
+//	    TimesheetDay day = timesheetDayRepository
+//	        .findByEmployeeIdAndDateRange(employeeId, logDate, nextDay)
+//	        .orElse(null);
+//	    
+//	    if (day == null) {
+//	        log.warn("Database returned null for Emp: {} on Date: {}", employeeId, logDate);
+//	        return null;
+//	    }
+//	    
+//	    return map(day);
+//	}
+//private TimesheetDayResponse map(TimesheetDay day) {
+//
+//    if (day == null) {
+//        return null;
+//    }
+//
+//    TimesheetDayResponse.TimesheetDayResponseBuilder b =
+//        TimesheetDayResponse.builder()
+//        	.id(day.getId())
+//            .employeeId(day.getEmployeeId())
+//            .employeeEmailId(day.getEmployeeEmailId())
+//            .logDate(day.getLogDate())
+//            .status(day.getStatus())
+//            .reason(day.getReason())
+//            .totalMinutes(nullSafe(day.getTotalMinutes()))
+//            .totalTime(minutesToHHmm(nullSafe(day.getTotalMinutes())))
+//            .currentApprovalLevel(day.getCurrentApprovalLevel())
+//            .maxApprovalLevel(day.getMaxApprovalLevel())
+//
+//.approvalChain(
+//            day.getApprovalChain() == null
+//                ? null
+//                : day.getApprovalChain().stream()
+//                    .map(info -> TimesheetDayResponse.ApprovalView.builder()
+//                        .level(info.getLevel())
+//                        .status(info.getStatus().name())
+//                        .slaEndTime(info.getSlaEndTime())
+//                        .actionedAt(info.getActionedAt())
+//                        .build()
+//                    )
+//                    .toList()
+//        )
+//
+//            .createdAt(day.getCreatedAt())
+//            .updatedAt(day.getUpdatedAt());
+//
+//    /* ---------------- APPROVERS ---------------- */
+//    if (day.getApprovers() != null) {
+//        b.approvers(day.getApprovers());
+//    }
+//
+//    /* ---------------- APPROVAL CHAIN ---------------- */
+//    if (day.getApprovalChain() != null) {
+//        b.approvalChain(
+//            day.getApprovalChain().stream()
+//                .map(a ->
+//                    TimesheetDayResponse.ApprovalView.builder()
+//                        .level(a.getLevel())
+//                        .status(a.getStatus() != null ? a.getStatus().name() : null)
+//                        .slaEndTime(a.getSlaEndTime())
+//                        .actionedAt(a.getActionedAt())
+//                        .build()
+//                )
+//                .collect(Collectors.toList())
+//        );
+//    }
+//
+// // ---------------- SLA SNAPSHOTS ----------------
+// b.timesheetSla(day.getTimesheetSla());
+// b.approvalSlas(day.getApprovalSlas());
+// b.payrollSla(day.getPayrollSla());
+//    if (day.getIssues() != null) {
+//        b.issues(
+//            day.getIssues().stream()
+//                .map(this::toIssueLine)
+//                .collect(Collectors.toList())
+//        );
+//    }
+//
+//    return b.build();
+//}
+//private TimesheetDayResponse.IssueLine toIssueLine(
+//        TimesheetDay.IssueLine issue) {
+//
+//	return TimesheetDayResponse.IssueLine.builder()
+//		    .projectId(issue.getProjectId())
+//		    .issueId(issue.getIssueId())
+//		    .issueName(issue.getIssueName())
+//		    .issueTypeId(issue.getIssueTypeId())
+//
+//		    .totalMinutes(issue.getTotalMinutes())
+//		    .totalTime(minutesToHHmm(nullSafe(issue.getTotalMinutes())))
+//		    .entriesCount(issue.getEntriesCount())
+//		    .entryIds(issue.getEntryIds())
+//		    .logs(
+//		        issue.getLogs() != null
+//		            ? issue.getLogs().stream()
+//		            		.map(l ->
+//		            	    TimesheetDayResponse.LogItem.builder()
+//		            	        .entryId(l.getEntryId())
+//		            	        .minutes(l.getMinutes())
+//		            	        .logTime(l.getLogTime())
+//		            	        .note(l.getNote())
+//
+//		            	        .issueName(l.getIssueName() != null ? l.getIssueName() : issue.getIssueName())
+//		            	        .issueTypeId(l.getIssueTypeId() != null ? l.getIssueTypeId() : issue.getIssueTypeId())
+//
+//		            	        .build()
+//		            	)
+//		                .collect(Collectors.toList())
+//		            : null
+//		    )
+//		    .build();
+//}
+//
+//private int nullSafe(Integer v) {
+//    return v == null ? 0 : v;
+//}
+//
+//private String minutesToHHmm(int minutes) {
+//    int h = minutes / 60;
+//    int m = minutes % 60;
+//    return String.format("%02d:%02d", h, m);
+//}
+//
+//
+//
+//@Override
+//public List<TimesheetDayViewDTO> getAllEnriched() {
+//
+//    List<TimesheetDay> days = timesheetDayRepository.findAll();
+//    if (days.isEmpty()) return List.of();
+//
+//    Set<String> employeeIds = days.stream()
+//            .map(TimesheetDay::getEmployeeId)
+//            .filter(Objects::nonNull)
+//            .collect(Collectors.toSet());
+//
+//    Set<String> projectIds = days.stream()
+//            .flatMap(d -> Optional.ofNullable(d.getIssues())
+//                    .orElse(List.of())
+//                    .stream())
+//            .map(TimesheetDay.IssueLine::getProjectId)
+//            .filter(Objects::nonNull)
+//            .collect(Collectors.toSet());
+//
+//    Set<String> taskIds = days.stream()
+//            .flatMap(d -> Optional.ofNullable(d.getIssues())
+//                    .orElse(List.of())
+//                    .stream())
+//            .map(TimesheetDay.IssueLine::getIssueId)
+//            .filter(Objects::nonNull)
+//            .collect(Collectors.toSet());
+//
+//    Map<String, Employee> empMap = employeeIds.parallelStream()
+//            .map(this::safeFetchEmployee)
+//            .filter(Objects::nonNull)
+//            .collect(Collectors.toMap(
+//                    Employee::getId,
+//                    e -> e,
+//                    (a, b) -> a
+//            ));
+//
+//    Map<String, ProjectDTO> projMap = projectIds.parallelStream()
+//            .map(this::safeFetchProject)
+//            .filter(Objects::nonNull)
+//            .collect(Collectors.toMap(
+//                    ProjectDTO::getId,
+//                    p -> p,
+//                    (a, b) -> a
+//            ));
+//
+//    Map<String, TaskResponseDto> taskMap =
+//            taskIds.parallelStream()
+//                    .map(id -> {
+//                        TaskResponseDto task = safeFetchTask(id);
+//                        return task != null ? Map.entry(id, task) : null;
+//                    })
+//                    .filter(Objects::nonNull)
+//                    .collect(Collectors.toMap(
+//                            Map.Entry::getKey,
+//                            Map.Entry::getValue
+//                    ));
+//
+//    return days.stream().map(day -> {
+//
+//        Employee emp = empMap.get(day.getEmployeeId());
+//
+//        return TimesheetDayViewDTO.builder()
+//                .id(day.getId())
+//                .employeeId(day.getEmployeeId())
+//                .employeeName(emp != null ? emp.getEmployeeName() : null)
+//                .employeeNumber(emp != null ? emp.getEmployeeNumber() : null)
+//                .org(emp != null ? emp.getEmployeeOrganization() : null)
+//                .logDate(day.getLogDate())
+//                .status(day.getStatus() != null ? day.getStatus().name() : null)
+//                .totalMinutes(day.getTotalMinutes())
+//                .issues(
+//                        Optional.ofNullable(day.getIssues())
+//                                .orElse(List.of())
+//                                .stream()
+//                                .map(i -> {
+//                                    ProjectDTO p = projMap.get(i.getProjectId());
+//                                    String taskId = i.getIssueId();
+//                                    TaskResponseDto t = taskId != null ? taskMap.get(taskId) : null;
+//
+//                                    List<TimesheetDayViewDTO.IssueView.LogItem> logs =
+//                                            Optional.ofNullable(i.getLogs())
+//                                                    .orElse(List.of())
+//                                                    .stream()
+//                                                    .map(l -> new TimesheetDayViewDTO
+//                                                    	    .IssueView
+//                                                    	    .LogItem(
+//                                                    	        l.getEntryId(),
+//                                                    	        l.getMinutes(),
+//                                                    	        l.getLogTime(),
+//                                                    	        l.getNote(),
+//                                                    	        l.getIssueName() != null ? l.getIssueName() : i.getIssueName(),
+//                                                    	        l.getIssueTypeId() != null ? l.getIssueTypeId() : i.getIssueTypeId()
+//                                                    	    ))                                                    .collect(Collectors.toList());
+//
+//                                    return TimesheetDayViewDTO.IssueView.builder()
+//                                            .projectId(i.getProjectId())
+//                                            .projectName(p != null ? p.getProjectName() : null)
+//                                            .issueId(i.getIssueId())
+//                                            .totalMinutes(i.getTotalMinutes())
+//                                            .entriesCount(i.getEntriesCount())
+//                                            .entryIds(
+//                                                    Optional.ofNullable(i.getEntryIds())
+//                                                            .orElse(List.of())
+//                                            )
+//                                            .taskId(taskId)
+//                                            .taskName(
+//                                                    t != null ? t.getTaskName() :
+//                                                    "PTO".equalsIgnoreCase(taskId) ? "Paid Time Off" : null
+//                                            )
+//                                            .logs(logs)
+//                                            .build();
+//                                })
+//                                .collect(Collectors.toList())
+//                )
+//                .build();
+//
+//    }).collect(Collectors.toList());
+//}
+//	private Employee safeFetchEmployee(String id) {
+//	    try {
+//	        return Optional.ofNullable(employeeClient.getEmployeeById(id))
+//	                .map(ResponseEntity::getBody)
+//	                .orElse(null);
+//	    } catch (Exception ex) {
+//	        log.warn("Failed fetching employee {}", id);
+//	        return null;
+//	    }
+//	}
+//
+//	private ProjectDTO safeFetchProject(String id) {
+//	    try {
+//	        return projectClient.getByProjectId(id);
+//	    } catch (Exception ex) {
+//	        log.warn("Failed fetching project {}", id);
+//	        return null;
+//	    }
+//	}
+//	
+//	private TaskResponseDto safeFetchTask(String id) {
+//	    try {
+//	        return Optional.ofNullable(taskClient.getTaskByTaskId(id))
+//	                .map(ResponseEntity::getBody)
+//	                .orElse(null);
+//	    } catch (Exception ex) {
+//	        log.warn("Failed fetching task {}", id, ex);
+//	        return null;
+//	    }
+//	}
+//	@Override
+//	public List<TimesheetDayResponse> getByEmployeeAndDateRange(
+//	        String employeeId,
+//	        LocalDate startInclusive,
+//	        LocalDate endInclusive) {
+//
+//	    log.info(
+//	        "Fetching timesheet_days for employeeId={}, start={}, end={}",
+//	        employeeId,
+//	        startInclusive,
+//	        endInclusive
+//	    );
+//
+//	    List<TimesheetDay> days =
+//	        timesheetDayRepository
+//	            .findByEmployeeIdAndLogDateBetweenOrderByLogDateAsc(
+//	                employeeId,
+//	                startInclusive,
+//	                endInclusive
+//	            );
+//
+//	    if (days == null || days.isEmpty()) {
+//	        log.info("No timesheet days found for employeeId={}", employeeId);
+//	        return List.of();
+//	    }
+//
+//	    return days.stream()
+//	               .map(this::map)
+//	               .collect(Collectors.toList());
+//	}
+//	
+//	@Override
+//	public List<TimesheetDayViewDTO> getByEmployeeIdEnriched(String employeeId) {
+//
+//	    List<TimesheetDay> days =
+//	            timesheetDayRepository.findByEmployeeId(employeeId);
+//
+//	    if (days.isEmpty()) return List.of();
+//
+//	    Set<String> employeeIds = days.stream()
+//	            .map(TimesheetDay::getEmployeeId)
+//	            .filter(Objects::nonNull)
+//	            .collect(Collectors.toSet());
+//
+//	    Set<String> projectIds = days.stream()
+//	            .flatMap(d -> Optional.ofNullable(d.getIssues())
+//	                    .orElse(List.of())
+//	                    .stream())
+//	            .map(TimesheetDay.IssueLine::getProjectId)
+//	            .filter(Objects::nonNull)
+//	            .collect(Collectors.toSet());
+//
+//	    Set<String> taskIds = days.stream()
+//	            .flatMap(d -> Optional.ofNullable(d.getIssues())
+//	                    .orElse(List.of())
+//	                    .stream())
+//	            .map(TimesheetDay.IssueLine::getIssueId)
+//	            .filter(Objects::nonNull)
+//	            .collect(Collectors.toSet());
+//
+//	    Map<String, Employee> empMap = employeeIds.parallelStream()
+//	            .map(this::safeFetchEmployee)
+//	            .filter(Objects::nonNull)
+//	            .collect(Collectors.toMap(
+//	                    Employee::getId,
+//	                    e -> e,
+//	                    (a, b) -> a
+//	            ));
+//
+//	    Map<String, ProjectDTO> projMap = projectIds.parallelStream()
+//	            .map(this::safeFetchProject)
+//	            .filter(Objects::nonNull)
+//	            .collect(Collectors.toMap(
+//	                    ProjectDTO::getId,
+//	                    p -> p,
+//	                    (a, b) -> a
+//	            ));
+//
+//	    Map<String, TaskResponseDto> taskMap =
+//	            taskIds.parallelStream()
+//	                    .map(id -> {
+//	                        TaskResponseDto task = safeFetchTask(id);
+//	                        return task != null ? Map.entry(id, task) : null;
+//	                    })
+//	                    .filter(Objects::nonNull)
+//	                    .collect(Collectors.toMap(
+//	                            Map.Entry::getKey,
+//	                            Map.Entry::getValue
+//	                    ));
+//
+//	    return days.stream().map(day -> {
+//
+//	        Employee emp = empMap.get(day.getEmployeeId());
+//
+//	        return TimesheetDayViewDTO.builder()
+//	                .id(day.getId())
+//	                .employeeId(day.getEmployeeId())
+//	                .employeeName(emp != null ? emp.getEmployeeName() : null)
+//	                .employeeNumber(emp != null ? emp.getEmployeeNumber() : null)
+//	                .org(emp != null ? emp.getEmployeeOrganization() : null)
+//	                .logDate(day.getLogDate())
+//	                .status(day.getStatus() != null ? day.getStatus().name() : null)
+//	                .totalMinutes(day.getTotalMinutes())
+//	                .issues(
+//	                        Optional.ofNullable(day.getIssues())
+//	                                .orElse(List.of())
+//	                                .stream()
+//	                                .map(i -> {
+//
+//	                                    ProjectDTO p = projMap.get(i.getProjectId());
+//	                                    String taskId = i.getIssueId();
+//	                                    TaskResponseDto t =
+//	                                            taskId != null ? taskMap.get(taskId) : null;
+//
+//	                                    List<TimesheetDayViewDTO.IssueView.LogItem> logs =
+//	                                            Optional.ofNullable(i.getLogs())
+//	                                                    .orElse(List.of())
+//	                                                    .stream()
+//	                                                    .map(l ->
+//	                                                    new TimesheetDayViewDTO
+//	                                                    .IssueView
+//	                                                    .LogItem(
+//	                                                        l.getEntryId(),
+//	                                                        l.getMinutes(),
+//	                                                        l.getLogTime(),
+//	                                                        l.getNote() ,
+//	                                                        l.getIssueName(),
+//	                                                        l.getIssueTypeId()
+//	                                                    ))
+//	                                                    .collect(Collectors.toList());
+//
+//	                                    return TimesheetDayViewDTO.IssueView.builder()
+//	                                            .projectId(i.getProjectId())
+//	                                            .projectName(
+//	                                                    p != null ? p.getProjectName() : null
+//	                                            )
+//	                                            .issueId(i.getIssueId())
+//	                                            .totalMinutes(i.getTotalMinutes())
+//	                                            .entriesCount(i.getEntriesCount())
+//	                                            .entryIds(
+//	                                                    Optional.ofNullable(i.getEntryIds())
+//	                                                            .orElse(List.of())
+//	                                            )
+//	                                            .taskId(taskId)
+//	                                            .taskName(
+//	                                                    t != null ? t.getTaskName() :
+//	                                                    "PTO".equalsIgnoreCase(taskId)
+//	                                                            ? "Paid Time Off" : null
+//	                                            )
+//	                                            .logs(logs)
+//	                                            .build();
+//	                                })
+//	                                .collect(Collectors.toList())
+//	                )
+//	                .build();
+//
+//	    }).collect(Collectors.toList());
+//	}
+//
+//
+//}
+
+
+
+
+
+
+
+
+
+
+
+
+package com.relz.worklogz.service.impl.query;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+
+import com.relz.worklogz.dto.ProjectDTO;
+import com.relz.worklogz.dto.TaskResponseDto;
+import com.relz.worklogz.dto.TimesheetDayResponse;
+import com.relz.worklogz.dto.TimesheetDayViewDTO;
+import com.relz.worklogz.feign.EmployeeFeignClient;
+import com.relz.worklogz.feign.ProjectFeignClient;
+import com.relz.worklogz.feign.TaskFeignClient;
+import com.relz.worklogz.model.Employee;
+import com.relz.worklogz.model.TimesheetDay;
+import com.relz.worklogz.repository.command.TimesheetDayRepository;
+import com.relz.worklogz.service.query.TimesheetDayQueryService;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class TimesheetDayQueryServiceImpl implements TimesheetDayQueryService {
+
+    private final TimesheetDayRepository timesheetDayRepository;
+    private final EmployeeFeignClient employeeClient;
+    private final ProjectFeignClient projectClient;
+    private final TaskFeignClient taskClient;
+
+    @Override
+    public TimesheetDayResponse getByEmployeeAndDate(String employeeId, LocalDate logDate) {
+        log.info("Fetching timesheet_day for employeeId={}, date={}", employeeId, logDate);
+        
+        LocalDate nextDay = logDate.plusDays(1);
+        
+        TimesheetDay day = timesheetDayRepository
+            .findByEmployeeIdAndDateRange(employeeId, logDate, nextDay)
+            .orElse(null);
+        
+        if (day == null) {
+            log.warn("Database returned null for Emp: {} on Date: {}", employeeId, logDate);
+            return null;
+        }
+        
+        return mapToResponse(day);
+    }
+
+    private TimesheetDayResponse mapToResponse(TimesheetDay day) {
+        if (day == null) {
+            return null;
+        }
+
+        TimesheetDayResponse.TimesheetDayResponseBuilder b =
+            TimesheetDayResponse.builder()
+                .id(day.getId())
+                .employeeId(day.getEmployeeId())
+                .employeeEmailId(day.getEmployeeEmailId())
+                .logDate(day.getLogDate())
+                .status(day.getStatus())
+                .reason(day.getReason())
+                .totalMinutes(nullSafe(day.getTotalMinutes()))
+                .totalTime(minutesToHHmm(nullSafe(day.getTotalMinutes())))
+                .currentApprovalLevel(day.getCurrentApprovalLevel())
+                .maxApprovalLevel(day.getMaxApprovalLevel())
+                .createdAt(day.getCreatedAt())
+                .updatedAt(day.getUpdatedAt());
+
+        // APPROVERS
+        if (day.getApprovers() != null) {
+            List<String> approverIds = new ArrayList<>();
+            for (TimesheetDay.ApproverSnapshot approver : day.getApprovers()) {
+                if (approver != null && approver.getApproverId() != null) {
+                    approverIds.add(approver.getApproverId());
+                }
+            }
+            b.approvers(approverIds);
+        }
+
+        // APPROVAL CHAIN
+        if (day.getApprovalChain() != null) {
+            b.approvalChain(
+                day.getApprovalChain().stream()
+                    .map(a -> 
+                        TimesheetDayResponse.ApprovalView.builder()
+                            .level(a.getLevel())
+                            .status(a.getStatus() != null ? a.getStatus().name() : null)
+                            .slaEndTime(a.getSlaEndTime())
+                            .actionedAt(a.getActionedAt())
+                            .build()
+                    )
+                    .collect(Collectors.toList())
+            );
+        }
+
+        // ISSUES
+        if (day.getIssues() != null) {
+            b.issues(
+                day.getIssues().stream()
+                    .map(this::mapToIssueLineResponse)
+                    .collect(Collectors.toList())
+            );
+        }
+
+        return b.build();
+    }
+
+    private TimesheetDayResponse.IssueLine mapToIssueLineResponse(TimesheetDay.IssueLine issue) {
+        if (issue == null) return null;
+        
+        TimesheetDayResponse.IssueLine.IssueLineBuilder builder = TimesheetDayResponse.IssueLine.builder()
+                .projectId(issue.getProjectId())
+                .issueId(issue.getIssueId())
+                .issueName(issue.getIssueName())
+                .issueTypeId(issue.getIssueTypeId())
+                .totalMinutes(issue.getTotalMinutes())
+                .totalTime(minutesToHHmm(nullSafe(issue.getTotalMinutes())))
+                .entriesCount(issue.getEntriesCount())
+                .entryIds(issue.getEntryIds());
+        
+        if (issue.getLogs() != null) {
+            List<TimesheetDayResponse.LogItem> logItems = new ArrayList<>();
+            for (TimesheetDay.LogItem log : issue.getLogs()) {
+                TimesheetDayResponse.LogItem logItem = TimesheetDayResponse.LogItem.builder()
+                        .entryId(log.getEntryId())
+                        .minutes(log.getMinutes())
+                        .logTime(log.getLogTime())
+                        .note(log.getNote())
+                        .issueName(log.getIssueName() != null ? log.getIssueName() : issue.getIssueName())
+                        .issueTypeId(log.getIssueTypeId() != null ? log.getIssueTypeId() : issue.getIssueTypeId())
+                        .build();
+                logItems.add(logItem);
+            }
+            builder.logs(logItems);
+        }
+        
+        return builder.build();
+    }
+
+    private int nullSafe(Integer v) {
+        return v == null ? 0 : v;
+    }
+
+    private String minutesToHHmm(int minutes) {
+        int h = minutes / 60;
+        int m = minutes % 60;
+        return String.format("%02d:%02d", h, m);
+    }
+
+    private OffsetDateTime toOffsetDateTime(Instant instant) {
+        if (instant == null) return null;
+        return OffsetDateTime.ofInstant(instant, ZoneId.systemDefault());
+    }
+
+    private TimesheetDayViewDTO.SlaInfo convertToSlaInfoView(TimesheetDay.SlaSnapshot slaSnapshot) {
+        if (slaSnapshot == null) return null;
+        
+        return TimesheetDayViewDTO.SlaInfo.builder()
+            .type(slaSnapshot.getType())
+            .startTime(toOffsetDateTime(slaSnapshot.getStartTime()))
+            .endTime(toOffsetDateTime(slaSnapshot.getEndTime()))
+            .build();
+    }
+
+    @Override
+    public List<TimesheetDayViewDTO> getAllEnriched() {
+        List<TimesheetDay> days = timesheetDayRepository.findAll();
+        if (days.isEmpty()) return List.of();
+
+        Set<String> employeeIds = days.stream()
+                .map(TimesheetDay::getEmployeeId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        Set<String> projectIds = days.stream()
+                .flatMap(d -> Optional.ofNullable(d.getIssues())
+                        .orElse(List.of())
+                        .stream())
+                .map(TimesheetDay.IssueLine::getProjectId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        Set<String> taskIds = days.stream()
+                .flatMap(d -> Optional.ofNullable(d.getIssues())
+                        .orElse(List.of())
+                        .stream())
+                .map(TimesheetDay.IssueLine::getIssueId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        Map<String, Employee> empMap = employeeIds.parallelStream()
+                .map(this::safeFetchEmployee)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap(
+                        Employee::getId,
+                        e -> e,
+                        (a, b) -> a
+                ));
+
+        Map<String, ProjectDTO> projMap = projectIds.parallelStream()
+                .map(this::safeFetchProject)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap(
+                        ProjectDTO::getId,
+                        p -> p,
+                        (a, b) -> a
+                ));
+
+        Map<String, TaskResponseDto> taskMap = taskIds.parallelStream()
+                .map(id -> {
+                    TaskResponseDto task = safeFetchTask(id);
+                    return task != null ? Map.entry(id, task) : null;
+                })
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        Map.Entry::getValue
+                ));
+
+        List<TimesheetDayViewDTO> result = new ArrayList<>();
+        
+        for (TimesheetDay day : days) {
+            Employee emp = empMap.get(day.getEmployeeId());
+            
+            TimesheetDayViewDTO.TimesheetDayViewDTOBuilder builder = TimesheetDayViewDTO.builder()
+                    .id(day.getId())
+                    .employeeId(day.getEmployeeId())
+                    .employeeName(emp != null ? emp.getEmployeeName() : null)
+                    .employeeNumber(emp != null ? emp.getEmployeeNumber() : null)
+                    .org(emp != null ? emp.getEmployeeOrganization() : null)
+                    .logDate(day.getLogDate())
+                    .status(day.getStatus() != null ? day.getStatus().name() : null)
+                    .totalMinutes(day.getTotalMinutes())
+                    .currentApprovalLevel(day.getCurrentApprovalLevel())
+                    .maxApprovalLevel(day.getMaxApprovalLevel());
+            
+            // Handle approvers
+            if (day.getApprovers() != null) {
+                List<String> approverIds = new ArrayList<>();
+                for (TimesheetDay.ApproverSnapshot approver : day.getApprovers()) {
+                    if (approver != null && approver.getApproverId() != null) {
+                        approverIds.add(approver.getApproverId());
+                    }
+                }
+                builder.approvers(approverIds);
+            }
+            
+            // Handle approval chain
+            if (day.getApprovalChain() != null) {
+                List<String> chainLevels = new ArrayList<>();
+                for (TimesheetDay.ApprovalInfo chain : day.getApprovalChain()) {
+                    if (chain != null) {
+                        chainLevels.add("Level " + chain.getLevel());
+                    }
+                }
+                builder.approvalChain(chainLevels);
+            }
+            
+            // Handle SLA fields
+            if (day.getTimesheetSla() != null) {
+                builder.timesheetSla(convertToSlaInfoView(day.getTimesheetSla()));
+            }
+            
+            if (day.getApprovalSlas() != null) {
+                List<TimesheetDayViewDTO.SlaInfo> slaInfoList = new ArrayList<>();
+                for (TimesheetDay.SlaSnapshot sla : day.getApprovalSlas()) {
+                    TimesheetDayViewDTO.SlaInfo converted = convertToSlaInfoView(sla);
+                    if (converted != null) {
+                        slaInfoList.add(converted);
+                    }
+                }
+                builder.approvalSlas(slaInfoList);
+            }
+            
+            if (day.getPayrollSla() != null) {
+                builder.payrollSla(convertToSlaInfoView(day.getPayrollSla()));
+            }
+            
+            // Handle issues
+            if (day.getIssues() != null) {
+                List<TimesheetDayViewDTO.IssueView> issueViews = new ArrayList<>();
+                
+                for (TimesheetDay.IssueLine issue : day.getIssues()) {
+                    ProjectDTO p = projMap.get(issue.getProjectId());
+                    String taskId = issue.getIssueId();
+                    TaskResponseDto t = taskId != null ? taskMap.get(taskId) : null;
+                    
+                    List<TimesheetDayViewDTO.IssueView.LogItem> logs = new ArrayList<>();
+                    
+                    if (issue.getLogs() != null) {
+                        for (TimesheetDay.LogItem log : issue.getLogs()) {
+                            TimesheetDayViewDTO.IssueView.LogItem logItem = TimesheetDayViewDTO.IssueView.LogItem.builder()
+                                    .entryId(log.getEntryId())
+                                    .minutes(log.getMinutes())
+                                    .logTime(log.getLogTime())
+                                    .note(log.getNote())
+                                    .issueName(log.getIssueName() != null ? log.getIssueName() : issue.getIssueName())
+                                    .issueTypeId(log.getIssueTypeId() != null ? log.getIssueTypeId() : issue.getIssueTypeId())
+                                    .build();
+                            logs.add(logItem);
+                        }
+                    }
+                    
+                    TimesheetDayViewDTO.IssueView issueView = TimesheetDayViewDTO.IssueView.builder()
+                            .projectId(issue.getProjectId())
+                            .projectName(p != null ? p.getProjectName() : null)
+                            .issueId(issue.getIssueId())
+                            .issueName(issue.getIssueName())
+                            .issueTypeId(issue.getIssueTypeId())
+                            .totalMinutes(issue.getTotalMinutes())
+                            .entriesCount(issue.getEntriesCount())
+                            .entryIds(issue.getEntryIds() != null ? issue.getEntryIds() : new ArrayList<>())
+                            .taskId(taskId)
+                            .taskName(t != null ? t.getTaskName() : ("PTO".equalsIgnoreCase(taskId) ? "Paid Time Off" : null))
+                            .logs(logs)
+                            .build();
+                    
+                    issueViews.add(issueView);
+                }
+                
+                builder.issues(issueViews);
+            }
+            
+            result.add(builder.build());
+        }
+        
+        return result;
+    }
+
+    private Employee safeFetchEmployee(String id) {
+        try {
+            return Optional.ofNullable(employeeClient.getEmployeeById(id))
+                    .map(ResponseEntity::getBody)
+                    .orElse(null);
+        } catch (Exception ex) {
+            log.warn("Failed fetching employee {}", id);
+            return null;
+        }
+    }
+
+    private ProjectDTO safeFetchProject(String id) {
+        try {
+            return projectClient.getByProjectId(id);
+        } catch (Exception ex) {
+            log.warn("Failed fetching project {}", id);
+            return null;
+        }
+    }
+
+    private TaskResponseDto safeFetchTask(String id) {
+        try {
+            return Optional.ofNullable(taskClient.getTaskByTaskId(id))
+                    .map(ResponseEntity::getBody)
+                    .orElse(null);
+        } catch (Exception ex) {
+            log.warn("Failed fetching task {}", id, ex);
+            return null;
+        }
+    }
+
+    @Override
+    public List<TimesheetDayResponse> getByEmployeeAndDateRange(
+            String employeeId,
+            LocalDate startInclusive,
+            LocalDate endInclusive) {
+
+        log.info(
+            "Fetching timesheet_days for employeeId={}, start={}, end={}",
+            employeeId,
+            startInclusive,
+            endInclusive
+        );
+
+        List<TimesheetDay> days =
+            timesheetDayRepository
+                .findByEmployeeIdAndLogDateBetweenOrderByLogDateAsc(
+                    employeeId,
+                    startInclusive,
+                    endInclusive
+                );
+
+        if (days == null || days.isEmpty()) {
+            log.info("No timesheet days found for employeeId={}", employeeId);
+            return List.of();
+        }
+
+        return days.stream()
+                   .map(this::mapToResponse)
+                   .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<TimesheetDayViewDTO> getByEmployeeIdEnriched(String employeeId) {
+        List<TimesheetDay> days = timesheetDayRepository.findByEmployeeId(employeeId);
+        if (days.isEmpty()) return List.of();
+        
+        // Reuse the same logic as getAllEnriched but filtered
+        Set<String> employeeIds = days.stream()
+                .map(TimesheetDay::getEmployeeId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        Set<String> projectIds = days.stream()
+                .flatMap(d -> Optional.ofNullable(d.getIssues())
+                        .orElse(List.of())
+                        .stream())
+                .map(TimesheetDay.IssueLine::getProjectId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        Set<String> taskIds = days.stream()
+                .flatMap(d -> Optional.ofNullable(d.getIssues())
+                        .orElse(List.of())
+                        .stream())
+                .map(TimesheetDay.IssueLine::getIssueId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        Map<String, Employee> empMap = employeeIds.parallelStream()
+                .map(this::safeFetchEmployee)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap(
+                        Employee::getId,
+                        e -> e,
+                        (a, b) -> a
+                ));
+
+        Map<String, ProjectDTO> projMap = projectIds.parallelStream()
+                .map(this::safeFetchProject)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap(
+                        ProjectDTO::getId,
+                        p -> p,
+                        (a, b) -> a
+                ));
+
+        Map<String, TaskResponseDto> taskMap = taskIds.parallelStream()
+                .map(id -> {
+                    TaskResponseDto task = safeFetchTask(id);
+                    return task != null ? Map.entry(id, task) : null;
+                })
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        Map.Entry::getValue
+                ));
+
+        List<TimesheetDayViewDTO> result = new ArrayList<>();
+        
+        for (TimesheetDay day : days) {
+            Employee emp = empMap.get(day.getEmployeeId());
+            
+            TimesheetDayViewDTO.TimesheetDayViewDTOBuilder builder = TimesheetDayViewDTO.builder()
+                    .id(day.getId())
+                    .employeeId(day.getEmployeeId())
+                    .employeeName(emp != null ? emp.getEmployeeName() : null)
+                    .employeeNumber(emp != null ? emp.getEmployeeNumber() : null)
+                    .org(emp != null ? emp.getEmployeeOrganization() : null)
+                    .logDate(day.getLogDate())
+                    .status(day.getStatus() != null ? day.getStatus().name() : null)
+                    .totalMinutes(day.getTotalMinutes())
+                    .currentApprovalLevel(day.getCurrentApprovalLevel())
+                    .maxApprovalLevel(day.getMaxApprovalLevel());
+            
+            // Handle approvers
+            if (day.getApprovers() != null) {
+                List<String> approverIds = new ArrayList<>();
+                for (TimesheetDay.ApproverSnapshot approver : day.getApprovers()) {
+                    if (approver != null && approver.getApproverId() != null) {
+                        approverIds.add(approver.getApproverId());
+                    }
+                }
+                builder.approvers(approverIds);
+            }
+            
+         // Handle approval chain
+            if (day.getApprovalChain() != null) {
+                List<String> chainLevels = new ArrayList<>();
+                for (TimesheetDay.ApprovalInfo chain : day.getApprovalChain()) {
+                    if (chain != null) {
+                        chainLevels.add("Level " + chain.getLevel());
+                    }
+                }
+                builder.approvalChain(chainLevels);
+            }
+            
+            // Handle SLA fields
+            if (day.getTimesheetSla() != null) {
+                builder.timesheetSla(convertToSlaInfoView(day.getTimesheetSla()));
+            }
+            
+            if (day.getApprovalSlas() != null) {
+                List<TimesheetDayViewDTO.SlaInfo> slaInfoList = new ArrayList<>();
+                for (TimesheetDay.SlaSnapshot sla : day.getApprovalSlas()) {
+                    TimesheetDayViewDTO.SlaInfo converted = convertToSlaInfoView(sla);
+                    if (converted != null) {
+                        slaInfoList.add(converted);
+                    }
+                }
+                builder.approvalSlas(slaInfoList);
+            }
+            
+            if (day.getPayrollSla() != null) {
+                builder.payrollSla(convertToSlaInfoView(day.getPayrollSla()));
+            }
+            
+            // Handle issues
+            if (day.getIssues() != null) {
+                List<TimesheetDayViewDTO.IssueView> issueViews = new ArrayList<>();
+                
+                for (TimesheetDay.IssueLine issue : day.getIssues()) {
+                    ProjectDTO p = projMap.get(issue.getProjectId());
+                    String taskId = issue.getIssueId();
+                    TaskResponseDto t = taskId != null ? taskMap.get(taskId) : null;
+                    
+                    List<TimesheetDayViewDTO.IssueView.LogItem> logs = new ArrayList<>();
+                    
+                    if (issue.getLogs() != null) {
+                        for (TimesheetDay.LogItem log : issue.getLogs()) {
+                            TimesheetDayViewDTO.IssueView.LogItem logItem = TimesheetDayViewDTO.IssueView.LogItem.builder()
+                                    .entryId(log.getEntryId())
+                                    .minutes(log.getMinutes())
+                                    .logTime(log.getLogTime())
+                                    .note(log.getNote())
+                                    .issueName(log.getIssueName() != null ? log.getIssueName() : issue.getIssueName())
+                                    .issueTypeId(log.getIssueTypeId() != null ? log.getIssueTypeId() : issue.getIssueTypeId())
+                                    .build();
+                            logs.add(logItem);
+                        }
+                    }
+                    
+                    TimesheetDayViewDTO.IssueView issueView = TimesheetDayViewDTO.IssueView.builder()
+                            .projectId(issue.getProjectId())
+                            .projectName(p != null ? p.getProjectName() : null)
+                            .issueId(issue.getIssueId())
+                            .issueName(issue.getIssueName())
+                            .issueTypeId(issue.getIssueTypeId())
+                            .totalMinutes(issue.getTotalMinutes())
+                            .entriesCount(issue.getEntriesCount())
+                            .entryIds(issue.getEntryIds() != null ? issue.getEntryIds() : new ArrayList<>())
+                            .taskId(taskId)
+                            .taskName(t != null ? t.getTaskName() : ("PTO".equalsIgnoreCase(taskId) ? "Paid Time Off" : null))
+                            .logs(logs)
+                            .build();
+                    
+                    issueViews.add(issueView);
+                }
+                
+                builder.issues(issueViews);
+            }
+            
+            result.add(builder.build());
+        }
+        
+        return result;
+    }
+}

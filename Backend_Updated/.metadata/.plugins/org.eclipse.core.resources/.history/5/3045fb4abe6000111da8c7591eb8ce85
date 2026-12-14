@@ -1,0 +1,65 @@
+package com.relz.worklog.constant;
+
+import lombok.AllArgsConstructor;
+
+@AllArgsConstructor
+public class APIConstants {
+
+	// KAFKA_TOPICS
+	public static final String KAFKA_USER_TOPIC = "user-topic";
+	public static final String KAFKA_PROJECT_EMPLOYEE_TOPIC = "project-employee-topic";
+	public static final String KAFKA_CUSTOM_FIELD_TOPIC = "custom-field-topic";
+	public static final String KAFKA_CUSTOM_FIELD_TYPE_TOPIC = "custom-field-type-topic";
+	public static final String KAFKA_EMPLOYEE_TOPIC = "employee-topic";
+	public static final String KAFKA_TEMPLATE_TOPIC = "template-topic";
+	public static final String KAFKA_PROJECTROLE = "projectRole-topic";
+	public static final String KAFKA_SYSTEMROLE_TOPIC="systemRole-topic";
+	public static final String KAFKA_HOLIDAY="holiday-topic";
+	public static final String KAFKA_TASK_TOPIC = "task-topic";
+	public static final String KAFKA_WORKFORCE_TOPIC = "workforce-topic";
+	public static final String KAFKA_PROJECT_TOPIC = "project-topic";
+	// DataGrid-service URLS
+	public static final String DATAGRID_BASE_URL = "/v2/grid";
+	public static final String DATAGRID_GET_DATA_BYFIELD = "/advance";
+
+	// UserClient-service URLS
+	public static final String USER_BASE_URL = "http://localhost:8010/user";
+
+	public static final String EMPLOYEE_BASE_URL = "http://localhost:8081/worklogz360";
+	public static final String GET_EMPLOYEES_BY_PROJECT_ID_DETAILY =  "/worklogz360/employees/getEmployeesByProjectIdDetaily/{projectId}";
+	public static final String GET_EMPLOYEE_PROJECT_ROLE_MAPPING_DATA_GRID = "employees/getEmployeeBySystemRoleId";
+
+	// Custom Field service URLS
+	public static final String CUSTOM_FIELD_BASE_URL = "http://localhost:8084";
+
+	// Custom Field Types URLS
+	public static final String CUSTOM_FIELD_TYPE_BASE_URL = "http://localhost:8084";
+
+	// Template service URLS
+	public static final String TEMPLATE_BASE_URL = "http://localhost:8085";
+	public static final String TEMPLATE_DATAGRID_URL = "/worklogz360/templates/v1/getAllTemplatesDatagrid";
+
+	// TASK-SERVICE URLS
+	public static final String TASK_BASE_URL = "http://localhost:8087";
+	public static final String TASK_BASE =  "/worklogz360/tasks/v1";
+	public static final String TASK_PERMISSIONS_BASE = TASK_BASE + "/taskPermissions";
+	public static final String VIEW_TASKS = TASK_PERMISSIONS_BASE + "/viewTasks";
+	public static final String GET_TASKS_BY_EMPLOYEE_WITH_PERMISSIONS = TASK_PERMISSIONS_BASE + "/getTasksByEmployeeWithPermissions/{employeeId}";
+
+	public static final String PROJECTROLETEMPLATE_URL = "/worklogz360/datagrid/projectRole_TemplateMapping";
+	public static final String HOLIDAY_URL="/worklogz360/holiday/getAll";
+
+	public static final String SYSTEM_ROLE_URL = "http://localhost:8083";
+	public static final String VIEW_SYSTEM_ROLE_URL="/worklogz360/system-roles/v1/viewSystemRoles";
+	
+	// PROJECT-SERVICE URLS
+	public static final String PROJECT_BASE_URL = "http://localhost:8082";
+	public static final String PROJECT_BASE = "/worklogz360/projects";
+	public static final String PROJECT_RELEASE_SPRINTS_PERMISSIONS_BASE = PROJECT_BASE + "/viewPermission/{employeeId}";
+	public static final String PROJECT_RELEASE_SPRINTS = PROJECT_BASE + "/getAllProjectReleaseSprint/{projectId}";
+	public static final String GET_ALL_PROJECT_RELEASE_SPRINT = PROJECT_BASE + "/getAllProjectReleaseSprint/{projectId}";
+	public static final String GET_ALL_PROJECT_RELEASES = PROJECT_BASE + "/getAllProjectReleaseSprints";
+	public static final String GET_PROJECT_RELEASE_SPRINT_BY_RELEASE_ID = PROJECT_BASE + "/getProjectReleaseSprint/{releaseId}";
+	public static final String GET_ALL_PROJECT_SPRINTS = PROJECT_BASE + "/getProjectReleaseSprint";
+
+}

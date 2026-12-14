@@ -1,0 +1,43 @@
+//package com.relz.worklogz.service.query;
+//
+//import java.time.LocalDate;
+//import java.util.List;
+//
+//import com.relz.worklogz.dto.TimesheetDayResponse;
+//import com.relz.worklogz.dto.TimesheetDayViewDTO;
+//public interface TimesheetDayQueryService {
+//
+//    TimesheetDayResponse getByEmployeeAndDate(String employeeId,LocalDate logDate);
+//
+//    List<TimesheetDayResponse> getByEmployeeAndDateRange(String employeeId,LocalDate startInclusive,LocalDate endInclusive);
+//
+//    List<TimesheetDayViewDTO> getAllEnriched();
+//    
+//    List<TimesheetDayViewDTO> getByEmployeeIdEnriched(String employeeId);
+//    
+// 
+//    
+//}
+
+
+
+
+
+package com.relz.worklogz.service.query;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import com.relz.worklogz.dto.TimesheetDayResponse;
+import com.relz.worklogz.dto.TimesheetDayViewDTO;
+
+public interface TimesheetDayQueryService {
+
+    TimesheetDayResponse getByEmployeeAndDate(String employeeId, LocalDate logDate);
+
+    List<TimesheetDayResponse> getByEmployeeAndDateRange(String employeeId, LocalDate startInclusive, LocalDate endInclusive);
+
+    List<TimesheetDayViewDTO> getAllEnriched();
+    
+    List<TimesheetDayViewDTO> getByEmployeeIdEnriched(String employeeId);
+}

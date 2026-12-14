@@ -1,0 +1,98 @@
+
+import { GridColDef } from "@mui/x-data-grid";
+ 
+export const ViewWorkforceSystemColumn: GridColDef[] = [
+  {
+    field: "id",
+    headerName: "Workforce ID",
+    type: "number",
+    flex: 0.8,
+    minWidth: 120,
+  },
+  {
+    field: "employeeName",
+    headerName: "Workforce Name",
+    flex: 1.2,
+    minWidth: 160,
+    sortable: true,
+    filterable: true,
+  },
+  {
+    field: "employeeEmailId",
+    headerName: "Workforce Email Id",
+    flex: 1.4,
+    minWidth: 200,
+    sortable: true,
+    filterable: true,
+  },
+  {
+    field: "employeeSiteLocation",
+    headerName: "Workforce site location",
+    flex: 1,
+    minWidth: 140,
+    sortable: true,
+    filterable: true,
+  },
+  {
+    field: "employeeStatus",
+    headerName: "Workforce Status",
+    flex: 0.8,
+    minWidth: 120,
+  },
+  {
+    field: "projectName",
+    headerName: "Project",
+    flex: 1.2,
+    minWidth: 160,
+    sortable: true,
+    filterable: true,
+  },
+  {
+    field: "projectRoleName",
+    headerName: "Project Role",
+    flex: 1.2,
+    minWidth: 160,
+    sortable: true,
+    filterable: true,
+  },
+  {
+    field: "assignmentStartDate",
+    headerName: "Assignment From",
+    flex: 1,
+    minWidth: 140,
+    sortable: true,
+    filterable: true,
+  },
+  {
+    field: "assignmentEndDate",
+    headerName: "Assignment To",
+    flex: 1,
+    minWidth: 140,
+    sortable: true,
+    filterable: true,
+  },
+  {
+    field: "utilizationPercent",
+    headerName: "Utilization (%)",
+    type: "number",
+    flex: 0.8,
+    minWidth: 130,
+    
+  },
+  {
+    field: "billabilityType",
+    headerName: "Billability",
+    flex: 0.9,
+    minWidth: 130,
+    sortable: true,
+    filterable: true,
+  },
+  {
+    field: "sourceSystem",
+    headerName: "Source System",
+    flex: 1,
+    minWidth: 150,
+    sortable: true,
+    filterable: true,
+  },
+];

@@ -1,0 +1,20 @@
+package com.relz.worklogz.feign;
+
+import java.util.List;
+
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import com.relz.worklogz.constants.ApiConstants;
+import com.relz.worklogz.constants.MessageConstants;
+import com.relz.worklogz.dto.TimesheetDayViewDTO;
+
+@FeignClient(name = MessageConstants.TIME_ENTRIES_SERVICE, url = "${timesheet.service.url}")
+public interface TimesheetClient {
+
+	@GetMapping(ApiConstants.GET_APPROVALS_BY_EMPLOYEE)
+	public ResponseEntity<List<TimesheetDayViewDTO>> getByEmployeeId(@RequestParam("employeeId") String employeeId);
+
+}

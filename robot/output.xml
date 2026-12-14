@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Robot 7.4.2 (Python 3.12.10 on win32)" generated="2026-08-12T12:03:41.497165" rpa="false" schemaversion="5">
+<suite id="s1" name="General Settings" source="D:\Worklog\robot\automation\tests\general_settings.robot">
+<test id="s1-t1" name="Verify General Settings" line="6">
+<kw name="Open Application" owner="resource">
+<kw name="Open Browser" owner="SeleniumLibrary">
+<msg time="2026-08-12T12:03:44.713249" level="INFO">Opening browser 'chrome' to base url 'http://localhost:3000'.</msg>
+<arg>${URL}</arg>
+<arg>${BROWSER}</arg>
+<doc>Opens a new browser instance to the optional ``url``.</doc>
+<status status="PASS" start="2026-08-12T12:03:44.712217" elapsed="22.373549"/>
+</kw>
+<kw name="Maximize Browser Window" owner="SeleniumLibrary">
+<doc>Maximizes current browser window.</doc>
+<status status="PASS" start="2026-08-12T12:04:07.087684" elapsed="5.092167"/>
+</kw>
+<status status="PASS" start="2026-08-12T12:03:44.704681" elapsed="27.475170"/>
+</kw>
+<kw name="Login To Application" owner="resource">
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//input[@placeholder='User name']</arg>
+<arg>30s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-08-12T12:04:12.221534" elapsed="0.378470"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-08-12T12:04:12.603549" level="INFO">Typing text 'karpagam.b' into text field 'xpath=//input[@placeholder='User name']'.</msg>
+<arg>xpath=//input[@placeholder='User name']</arg>
+<arg>${username}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-08-12T12:04:12.601003" elapsed="1.590510"/>
+</kw>
+<kw name="Input Password" owner="SeleniumLibrary">
+<msg time="2026-08-12T12:04:14.201564" level="INFO">Typing password into text field 'xpath=//input[@placeholder='Password']'.</msg>
+<msg time="2026-08-12T12:04:14.681303" level="INFO">Temporally setting log level to: NONE</msg>
+<arg>xpath=//input[@placeholder='Password']</arg>
+<arg>${password}</arg>
+<doc>Types the given password into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-08-12T12:04:14.192504" elapsed="1.366857"/>
+</kw>
+<kw name="Press Keys" owner="SeleniumLibrary">
+<msg time="2026-08-12T12:04:15.561811" level="INFO">Sending key(s) ('TAB',) to xpath=//input[@placeholder='Password'] element.</msg>
+<msg time="2026-08-12T12:04:16.084543" level="INFO">Pressing special key TAB to element.</msg>
+<msg time="2026-08-12T12:04:16.084543" level="INFO">Releasing special key TAB.</msg>
+<arg>xpath=//input[@placeholder='Password']</arg>
+<arg>TAB</arg>
+<doc>Simulates the user pressing key(s) to an element or on the active browser.</doc>
+<status status="PASS" start="2026-08-12T12:04:15.560359" elapsed="0.641157"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//button[@type='submit']</arg>
+<arg>20s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-08-12T12:04:16.202679" elapsed="0.420129"/>
+</kw>
+<kw name="Click Button" owner="SeleniumLibrary">
+<msg time="2026-08-12T12:04:16.625330" level="INFO">Clicking button 'xpath=//button[@type='submit']'.</msg>
+<arg>xpath=//button[@type='submit']</arg>
+<doc>Clicks the button identified by ``locator``.</doc>
+<status status="PASS" start="2026-08-12T12:04:16.623808" elapsed="1.858942"/>
+</kw>
+<kw name="Wait Until Location Contains" owner="SeleniumLibrary">
+<arg>/projects/my-projects</arg>
+<arg>30s</arg>
+<doc>Waits until the current URL contains ``expected``.</doc>
+<status status="PASS" start="2026-08-12T12:04:18.484752" elapsed="10.986779"/>
+</kw>
+<arg>${USERNAME}</arg>
+<arg>${PASSWORD}</arg>
+<status status="PASS" start="2026-08-12T12:04:12.203053" elapsed="17.268478"/>
+</kw>
+<kw name="Open Settings Page">
+<msg time="2026-08-12T12:04:29.489462" level="FAIL">No keyword with name 'Open Settings Page' found.</msg>
+<status status="FAIL" start="2026-08-12T12:04:29.489462" elapsed="0.000000">No keyword with name 'Open Settings Page' found.</status>
+</kw>
+<kw name="Update General Settings">
+<status status="NOT RUN" start="2026-08-12T12:04:29.493084" elapsed="0.000000"/>
+</kw>
+<kw name="Capture Page Screenshot" owner="SeleniumLibrary">
+<doc>Takes a screenshot of the current page and embeds it into a log file.</doc>
+<status status="NOT RUN" start="2026-08-12T12:04:29.495081" elapsed="0.001007"/>
+</kw>
+<kw name="Close Browser" owner="SeleniumLibrary">
+<doc>Closes the current browser.</doc>
+<status status="NOT RUN" start="2026-08-12T12:04:29.505261" elapsed="0.000000"/>
+</kw>
+<status status="FAIL" start="2026-08-12T12:03:44.699694" elapsed="44.809390">No keyword with name 'Open Settings Page' found.</status>
+</test>
+<status status="FAIL" start="2026-08-12T12:03:41.541987" elapsed="48.046441"/>
+</suite>
+<statistics>
+<total>
+<stat pass="0" fail="1" skip="0">All Tests</stat>
+</total>
+<tag>
+</tag>
+<suite>
+<stat name="General Settings" id="s1" pass="0" fail="1" skip="0">General Settings</stat>
+</suite>
+</statistics>
+<errors>
+</errors>
+</robot>

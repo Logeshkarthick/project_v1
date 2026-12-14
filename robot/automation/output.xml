@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Robot 7.4.2 (Python 3.12.10 on win32)" generated="2026-08-28T14:50:21.258430" rpa="false" schemaversion="5">
+<suite id="s1" name="Navigation" source="D:\Worklog\robot\automation\tests\navigation.robot">
+<test id="s1-t1" name="Verify Navigation Flow" line="6">
+<kw name="Open Application" owner="resource">
+<kw name="Open Browser" owner="SeleniumLibrary">
+<msg time="2026-08-28T14:50:23.746740" level="INFO">Opening browser 'chrome' to base url 'http://localhost:3000'.</msg>
+<arg>${URL}</arg>
+<arg>${BROWSER}</arg>
+<doc>Opens a new browser instance to the optional ``url``.</doc>
+<status status="PASS" start="2026-08-28T14:50:23.745464" elapsed="21.195050"/>
+</kw>
+<kw name="Maximize Browser Window" owner="SeleniumLibrary">
+<doc>Maximizes current browser window.</doc>
+<status status="PASS" start="2026-08-28T14:50:44.941515" elapsed="0.113716"/>
+</kw>
+<kw name="Set Selenium Timeout" owner="SeleniumLibrary">
+<arg>30s</arg>
+<doc>Sets the timeout that is used by various keywords.</doc>
+<status status="PASS" start="2026-08-28T14:50:45.056677" elapsed="0.017829"/>
+</kw>
+<status status="PASS" start="2026-08-28T14:50:23.742452" elapsed="21.332054"/>
+</kw>
+<kw name="Login To Application" owner="resource">
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//input[@placeholder='User name']</arg>
+<arg>30s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-08-28T14:50:45.085307" elapsed="0.159303"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-08-28T14:50:45.246626" level="INFO">Typing text 'karpagam.b' into text field 'xpath=//input[@placeholder='User name']'.</msg>
+<arg>xpath=//input[@placeholder='User name']</arg>
+<arg>${username}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-08-28T14:50:45.244610" elapsed="0.857627"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//input[@placeholder='Password']</arg>
+<arg>20s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-08-28T14:50:46.103236" elapsed="0.503267"/>
+</kw>
+<kw name="Input Password" owner="SeleniumLibrary">
+<msg time="2026-08-28T14:50:46.608017" level="INFO">Typing password into text field 'xpath=//input[@placeholder='Password']'.</msg>
+<msg time="2026-08-28T14:50:46.933255" level="INFO">Temporally setting log level to: NONE</msg>
+<arg>xpath=//input[@placeholder='Password']</arg>
+<arg>${password}</arg>
+<doc>Types the given password into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-08-28T14:50:46.606503" elapsed="0.662528"/>
+</kw>
+<kw name="Press Keys" owner="SeleniumLibrary">
+<msg time="2026-08-28T14:50:47.271048" level="INFO">Sending key(s) ('TAB',) to xpath=//input[@placeholder='Password'] element.</msg>
+<msg time="2026-08-28T14:50:47.625102" level="INFO">Pressing special key TAB to element.</msg>
+<msg time="2026-08-28T14:50:47.626101" level="INFO">Releasing special key TAB.</msg>
+<arg>xpath=//input[@placeholder='Password']</arg>
+<arg>TAB</arg>
+<doc>Simulates the user pressing key(s) to an element or on the active browser.</doc>
+<status status="PASS" start="2026-08-28T14:50:47.270049" elapsed="0.400122"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//button[@type='submit']</arg>
+<arg>20s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-08-28T14:50:47.671169" elapsed="0.156309"/>
+</kw>
+<kw name="Click Button" owner="SeleniumLibrary">
+<msg time="2026-08-28T14:50:47.828490" level="INFO">Clicking button 'xpath=//button[@type='submit']'.</msg>
+<arg>xpath=//button[@type='submit']</arg>
+<doc>Clicks the button identified by ``locator``.</doc>
+<status status="PASS" start="2026-08-28T14:50:47.828490" elapsed="0.324699"/>
+</kw>
+<kw name="Wait Until Location Contains" owner="SeleniumLibrary">
+<arg>/projects/my-projects</arg>
+<arg>30s</arg>
+<doc>Waits until the current URL contains ``expected``.</doc>
+<status status="PASS" start="2026-08-28T14:50:48.153189" elapsed="7.606485"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-08-28T14:50:58.762160" level="INFO">Slept 3 seconds.</msg>
+<arg>3s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-08-28T14:50:55.760687" elapsed="3.002753"/>
+</kw>
+<arg>${USERNAME}</arg>
+<arg>${PASSWORD}</arg>
+<status status="PASS" start="2026-08-28T14:50:45.079475" elapsed="13.684477"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-08-28T14:51:03.765203" level="INFO">Slept 5 seconds.</msg>
+<arg>5s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-08-28T14:50:58.765121" elapsed="5.000688"/>
+</kw>
+<kw name="Open Home Screen" owner="navigation">
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//span[normalize-space()='Home']</arg>
+<arg>30s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-08-28T14:51:03.770501" elapsed="0.074242"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-08-28T14:51:03.850122" level="INFO">Clicking element 'xpath=//span[normalize-space()='Home']'.</msg>
+<arg>xpath=//span[normalize-space()='Home']</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-08-28T14:51:03.847077" elapsed="0.239657"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-08-28T14:51:06.089318" level="INFO">Slept 2 seconds.</msg>
+<arg>2s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-08-28T14:51:04.087246" elapsed="2.002072"/>
+</kw>
+<status status="PASS" start="2026-08-28T14:51:03.768222" elapsed="2.321096"/>
+</kw>
+<kw name="Open Holiday Screen" owner="navigation">
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//span[normalize-space()='Holiday']</arg>
+<arg>30s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-08-28T14:51:06.094275" elapsed="0.047964"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-08-28T14:51:06.144252" level="INFO">Clicking element 'xpath=//span[normalize-space()='Holiday']'.</msg>
+<arg>xpath=//span[normalize-space()='Holiday']</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-08-28T14:51:06.143260" elapsed="0.231428"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-08-28T14:51:08.378399" level="INFO">Slept 2 seconds.</msg>
+<arg>2s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-08-28T14:51:06.374688" elapsed="2.005242"/>
+</kw>
+<status status="PASS" start="2026-08-28T14:51:06.092264" elapsed="2.287666"/>
+</kw>
+<kw name="Open Projects Screen" owner="navigation">
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//span[normalize-space()='Projects']</arg>
+<arg>30s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-08-28T14:51:08.382949" elapsed="0.050755"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-08-28T14:51:08.435373" level="INFO">Clicking element 'xpath=//span[normalize-space()='Projects']'.</msg>
+<arg>xpath=//span[normalize-space()='Projects']</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-08-28T14:51:08.434251" elapsed="0.173153"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-08-28T14:51:10.610435" level="INFO">Slept 2 seconds.</msg>
+<arg>2s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-08-28T14:51:08.608913" elapsed="2.001522"/>
+</kw>
+<status status="PASS" start="2026-08-28T14:51:08.380943" elapsed="2.229492"/>
+</kw>
+<kw name="Open Issue Center Screen" owner="navigation">
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//span[contains(text(),'Issue')]</arg>
+<arg>30s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-08-28T14:51:10.618991" elapsed="0.044523"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-08-28T14:51:10.665504" level="INFO">Clicking element 'xpath=//span[contains(text(),'Issue')]'.</msg>
+<arg>xpath=//span[contains(text(),'Issue')]</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-08-28T14:51:10.664503" elapsed="0.150974"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-08-28T14:51:12.824582" level="INFO">Slept 2 seconds.</msg>
+<arg>2s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-08-28T14:51:10.819019" elapsed="2.006087"/>
+</kw>
+<status status="PASS" start="2026-08-28T14:51:10.612459" elapsed="2.212647"/>
+</kw>
+<kw name="Open Timesheet Screen" owner="navigation">
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//span[normalize-space()='Timesheet']</arg>
+<arg>30s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-08-28T14:51:12.843950" elapsed="0.380726"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-08-28T14:51:13.225695" level="INFO">Clicking element 'xpath=//span[normalize-space()='Timesheet']'.</msg>
+<arg>xpath=//span[normalize-space()='Timesheet']</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-08-28T14:51:13.225695" elapsed="0.624904"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-08-28T14:51:18.854282" level="INFO">Slept 5 seconds.</msg>
+<arg>5s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-08-28T14:51:13.850599" elapsed="5.003683"/>
+</kw>
+<status status="PASS" start="2026-08-28T14:51:12.839446" elapsed="6.015842"/>
+</kw>
+<kw name="Open Timesheet Tab" owner="navigation">
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//button[contains(.,'${tab_name}')]</arg>
+<arg>30s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-08-28T14:51:18.856803" elapsed="0.055617"/>
+</kw>
+<kw name="Scroll Element Into View" owner="SeleniumLibrary">
+<arg>xpath=//button[contains(.,'${tab_name}')]</arg>
+<doc>Scrolls the element identified by ``locator`` into view.</doc>
+<status status="PASS" start="2026-08-28T14:51:18.912932" elapsed="0.295950"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-08-28T14:51:19.209896" level="INFO">Clicking element 'xpath=//button[contains(.,'My Entries')]'.</msg>
+<arg>xpath=//button[contains(.,'${tab_name}')]</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-08-28T14:51:19.208882" elapsed="0.195069"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-08-28T14:51:21.412904" level="INFO">Slept 2 seconds.</msg>
+<arg>2s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-08-28T14:51:19.404951" elapsed="2.008453"/>
+</kw>
+<arg>My Entries</arg>
+<status status="PASS" start="2026-08-28T14:51:18.855288" elapsed="2.558635"/>
+</kw>
+<kw name="Open Timesheet Tab" owner="navigation">
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//button[contains(.,'${tab_name}')]</arg>
+<arg>30s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-08-28T14:51:21.423610" elapsed="0.114457"/>
+</kw>
+<kw name="Scroll Element Into View" owner="SeleniumLibrary">
+<arg>xpath=//button[contains(.,'${tab_name}')]</arg>
+<doc>Scrolls the element identified by ``locator`` into view.</doc>
+<status status="PASS" start="2026-08-28T14:51:21.538067" elapsed="0.462703"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-08-28T14:51:22.002294" level="INFO">Clicking element 'xpath=//button[contains(.,'My Approval')]'.</msg>
+<arg>xpath=//button[contains(.,'${tab_name}')]</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-08-28T14:51:22.001282" elapsed="0.209288"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-08-28T14:51:24.212865" level="INFO">Slept 2 seconds.</msg>
+<arg>2s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-08-28T14:51:22.211576" elapsed="2.002141"/>
+</kw>
+<arg>My Approval</arg>
+<status status="PASS" start="2026-08-28T14:51:21.422090" elapsed="2.792141"/>
+</kw>
+<kw name="Open Timesheet Tab" owner="navigation">
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//button[contains(.,'${tab_name}')]</arg>
+<arg>30s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-08-28T14:51:24.217620" elapsed="0.050350"/>
+</kw>
+<kw name="Scroll Element Into View" owner="SeleniumLibrary">
+<arg>xpath=//button[contains(.,'${tab_name}')]</arg>
+<doc>Scrolls the element identified by ``locator`` into view.</doc>
+<status status="PASS" start="2026-08-28T14:51:24.268982" elapsed="0.300964"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-08-28T14:51:24.571940" level="INFO">Clicking element 'xpath=//button[contains(.,'Team Entries')]'.</msg>
+<arg>xpath=//button[contains(.,'${tab_name}')]</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-08-28T14:51:24.570959" elapsed="0.173228"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-08-28T14:51:26.747028" level="INFO">Slept 2 seconds.</msg>
+<arg>2s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-08-28T14:51:24.745199" elapsed="2.001829"/>
+</kw>
+<arg>Team Entries</arg>
+<status status="PASS" start="2026-08-28T14:51:24.217108" elapsed="2.529920"/>
+</kw>
+<kw name="Capture Page Screenshot" owner="SeleniumLibrary">
+<msg time="2026-08-28T14:51:26.900312" level="INFO" html="true">&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td colspan="3"&gt;&lt;a href="selenium-screenshot-10.png"&gt;&lt;img src="selenium-screenshot-10.png" width="800px"&gt;&lt;/a&gt;</msg>
+<doc>Takes a screenshot of the current page and embeds it into a log file.</doc>
+<status status="PASS" start="2026-08-28T14:51:26.749500" elapsed="0.150812"/>
+</kw>
+<kw name="Close Browser" owner="SeleniumLibrary">
+<doc>Closes the current browser.</doc>
+<status status="PASS" start="2026-08-28T14:51:26.901833" elapsed="6.412465"/>
+</kw>
+<status status="PASS" start="2026-08-28T14:50:23.739512" elapsed="69.575782"/>
+</test>
+<status status="PASS" start="2026-08-28T14:50:21.279413" elapsed="72.040437"/>
+</suite>
+<statistics>
+<total>
+<stat pass="1" fail="0" skip="0">All Tests</stat>
+</total>
+<tag>
+</tag>
+<suite>
+<stat name="Navigation" id="s1" pass="1" fail="0" skip="0">Navigation</stat>
+</suite>
+</statistics>
+<errors>
+</errors>
+</robot>
